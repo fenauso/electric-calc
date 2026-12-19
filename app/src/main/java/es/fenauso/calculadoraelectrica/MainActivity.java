@@ -668,6 +668,12 @@ public class MainActivity extends PdfResultActivity {
     }
 
     private void addFieldPairTo(LinearLayout parent, String label1, View field1, String label2, View field2) {
+        android.content.res.Configuration config = getResources().getConfiguration();
+        if (config.screenWidthDp < 360 || config.fontScale > 1.2f) {
+            addFieldTo(parent, label1, field1);
+            addFieldTo(parent, label2, field2);
+            return;
+        }
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1,-2);
