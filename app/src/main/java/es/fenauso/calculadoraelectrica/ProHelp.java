@@ -6,6 +6,7 @@ final class ProHelp {
     static String overview(ProModule module) {
         return switch (module) {
             case RESISTANCE -> "Elige ley de Ohm para obtener la tercera magnitud y la potencia. Usa Serie o Paralelo para combinar resistencias, o Conductor para estimar su resistencia a una temperatura dada.";
+            case MEDICAL -> "Introduce las medidas y el estado de cada comprobación. Ejemplo recupera datos ilustrativos; confirma las opciones con documentación y mediciones de la sala. El informe muestra límites, deficiencias y comprobaciones pendientes.";
             case CIRCUIT -> "Introduce la carga y la longitud para estimar la sección y el PIA. En Datos de instalación puedes ajustar los criterios de cálculo y verificar el diferencial. Consulta las tablas para elegir el tipo de circuito y el método.";
             case REACTIVE -> "Introduce la potencia activa y los valores de cos φ de una carga inductiva. El resultado expresa los kvar totales y los µF de cada rama. Para elegir la batería comercial, comprueba armónicos y variación de carga.";
             case CONDUIT -> "La ITC-BT-21 distingue el diámetro exterior nominal de la tabla y el diámetro interior libre del cálculo de ocupación. Elige el criterio que corresponda y comprueba también las características mecánicas del tubo.";
@@ -31,6 +32,29 @@ final class ProHelp {
                 case "l" -> "Longitud total del conductor que quieres calcular. Si buscas la resistencia de ida y vuelta, suma ambos recorridos.";
                 case "s" -> "Área de la parte conductora en mm², según la ficha del cable.";
                 case "t" -> "Temperatura de trabajo del conductor. A 20 °C se usa la resistividad de referencia.";
+                default -> throw new IllegalArgumentException(key);
+            };
+            case MEDICAL -> switch (key) {
+                case "room" -> "Ambos tipos de local se evalúan con la ITC-BT-38.";
+                case "supply" -> "Comprueba el suministro del edificio y la continuidad del conductor de protección.";
+                case "earth" -> "Introduce la mayor medida entre el embarrado común y las masas o contactos de tierra.";
+                case "bond" -> "Introduce la mayor medida entre las partes metálicas accesibles y el embarrado equipotencial.";
+                case "isol" -> "Debe existir al menos uno por sala y alimentar los equipos para los que la interrupción suponga peligro.";
+                case "monitor" -> "Verifica el vigilador, el cuadro exterior próximo y el panel de alarma visible y accesible dentro de la sala.";
+                case "outside" -> "La protección de hasta 30 mA y clase A aplica a los equipos que no están alimentados por el transformador de aislamiento.";
+                case "sensitivity" -> "Introduce el mayor valor de los diferenciales individuales de esa rama. Verifica además su tipo y coordinación.";
+                case "tt" -> "Si se usa corte automático en TT, verifica la tensión límite convencional aplicable.";
+                case "touchac" -> "Se compara con 24 V CA en el supuesto contemplado por la ITC-BT-38.";
+                case "touchdc" -> "Se compara con 60 V CC en el supuesto contemplado por la ITC-BT-38.";
+                case "reserve" -> "El suministro especial complementario se verifica además de la reserva general.";
+                case "lamp" -> "La lámpara de quirófano o sala de intervención debe estar alimentada mediante transformador de aislamiento.";
+                case "transfer" -> "Tiempo medido en el ensayo de transferencia automática. Debe ser estrictamente inferior a 0,5 s.";
+                case "hours" -> "Autonomía para lámpara y equipos de asistencia vital. Mínimo 2 h.";
+                case "watts" -> "Potencia combinada del ejemplo. Permite estimar la energía útil a partir de dos horas de autonomía.";
+                case "floor" -> "El suelo debe ser antielectrostático. Para más de 1 MΩ y menos de 100 MΩ se requiere justificación específica.";
+                case "floorproof" -> "Solo se aplica a resistencias superiores a 1 MΩ e inferiores a 100 MΩ.";
+                case "risk" -> "Si se usan mezclas anestésicas gaseosas o desinfectantes inflamables, se deben evaluar las zonas G y M según ITC-BT-29.";
+                case "weekly" -> "Comprueba semanalmente vigilancia y protecciones, y realiza al menos mensualmente las mediciones de continuidad y aislamiento.";
                 default -> throw new IllegalArgumentException(key);
             };
             case CIRCUIT -> switch (key) {
@@ -273,6 +297,21 @@ final class ProHelp {
     }
 
     static String selectionTitle(ProModule module, String key) {
+        if (module == ProModule.MEDICAL) {
+            return switch (key) {
+                case "room" -> "Tipo de sala";
+                case "supply" -> "Suministro del edificio";
+                case "monitor" -> "Vigilancia y alarma";
+                case "outside" -> "Diferencial fuera de circuitos aislados";
+                case "tt" -> "Esquema de protección";
+                case "reserve" -> "Reserva general";
+                case "lamp" -> "Alimentación de la lámpara";
+                case "floorproof" -> "Justificación del suelo";
+                case "risk" -> "Riesgo por inflamables";
+                case "weekly" -> "Controles periódicos";
+                default -> throw new IllegalArgumentException(key);
+            };
+        }
         if (module == ProModule.CIRCUIT) {
             return switch (key) {
                 case "loadunit" -> "Unidad de la carga";

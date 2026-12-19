@@ -5,6 +5,27 @@ import java.util.Map;
 import static es.fenauso.calculadoraelectrica.ProCalculations.*;
 
 enum ProModule {
+    MEDICAL("Quirófanos y salas de intervención", "Comprobaciones y ensayos documentados según ITC-BT-38. Las cifras iniciales son ejemplos editables.",
+            "room:Quirófano|Sala de intervención",
+            "supply:Alimentación por verificar|Trifásica con neutro y PE|Falta neutro, PE o alimentación trifásica",
+            "earth:Impedancia máxima a embarrado de tierra (Ω)=0,16",
+            "bond:Impedancia máxima a embarrado de equipotencialidad (Ω)=0,08",
+            "isol:Transformadores de aislamiento instalados=1",
+            "monitor:Vigilancia y alarma por verificar|Vigilancia, alarma interior y cuadro exterior verificados|Faltan elementos",
+            "outside:Protección diferencial individual por verificar|Tipo A verificado en equipos sin transformador|Protección deficiente",
+            "sensitivity:Sensibilidad del diferencial de esa rama (mA)=30",
+            "tt:Esquema TT por verificar|Corte automático en esquema TT|Otro esquema documentado",
+            "touchac:Tensión límite convencional en TT (V CA)=24",
+            "touchdc:Tensión límite convencional en TT (V CC, si procede)",
+            "reserve:Reserva general por verificar|Reserva general ITC-BT-28 verificada|Falta reserva general",
+            "lamp:Alimentación de la lámpara por verificar|Lámpara alimentada por transformador de aislamiento|La lámpara carece de esa alimentación",
+            "transfer:Tiempo de entrada del suministro especial (s)=0,3",
+            "hours:Autonomía del suministro especial (h)=2,5",
+            "watts:Potencia de lámpara y equipos vitales (W)=1200",
+            "floor:Resistencia de aislamiento del suelo (MΩ)=0,8",
+            "floorproof:Excepción de suelo sin justificar|Ausencia de acumulación peligrosa justificada",
+            "risk:Riesgo por inflamables por evaluar|Sin agentes inflamables de los supuestos de la ITC|Se usan agentes inflamables",
+            "weekly:Controles periódicos por verificar|Controles semanales y mediciones mensuales registrados|Faltan controles"),
     CIRCUIT("Circuito", "Dimensiona un circuito aguas abajo de un diferencial. Cálculo para cobre al aire en montajes tabulados.",
             "loadunit:Potencia en W|Potencia en kW|Intensidad en A",
             "load:Carga máxima=2300",
@@ -205,6 +226,7 @@ enum ProModule {
                     yield present < 2 ? "v i r" : "";
                 }
             };
+            case MEDICAL -> "";
             case CIRCUIT -> "load l";
             case REACTIVE -> "p a b v f";
             case CONDUIT -> x.option("rule") == 1 ? "s n" : "list";
@@ -224,6 +246,7 @@ enum ProModule {
         Input x = new Input(values);
         return switch (this) {
             case RESISTANCE -> resistance(x);
+            case MEDICAL -> MedicalSizing.calculate(x);
             case CIRCUIT -> CircuitSizing.calculate(x);
             case REACTIVE -> reactive(x);
             case CONDUIT -> ConduitSizing.calculate(x);

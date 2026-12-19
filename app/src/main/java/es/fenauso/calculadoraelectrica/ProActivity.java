@@ -34,7 +34,7 @@ public final class ProActivity extends PdfResultActivity {
     private final Bundle drafts = new Bundle();
     private ProModule module;
     private ScrollView scroll;
-    private TextView result;
+    private ResultPanel result;
     private boolean circuitExpanded;
     private boolean circuitVerification;
     private Button circuitVerificationButton;
@@ -103,7 +103,7 @@ public final class ProActivity extends PdfResultActivity {
         Button calculate = action("Calcular", true);
         calculate.setOnClickListener(v -> calculate());
         body.addView(calculate);
-        result = text("", 16);
+        result = new ResultPanel(this);
         result.setTextIsSelectable(true);
         result.setPadding(dp(12), dp(12), dp(12), dp(12));
         result.setBackgroundColor(Color.WHITE);
@@ -152,6 +152,12 @@ public final class ProActivity extends PdfResultActivity {
                     default -> 0;
                 };
             }
+            if (module == ProModule.MEDICAL) {
+                initial = switch (key) {
+                    case "supply", "monitor", "outside", "tt", "reserve", "lamp", "risk", "weekly" -> 1;
+                    default -> 0;
+                };
+            }
             spinner.setSelection(state == null ? initial : state.getInt(key));
             spinner.setMinimumHeight(dp(48));
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -171,6 +177,7 @@ public final class ProActivity extends PdfResultActivity {
             EditText input = new EditText(this);
             input.setId(View.generateViewId());
             input.setSingleLine(true);
+            FormKeyboard.recess(input);
 
             boolean numericList = key.equals("list") || key.equals("diameters");
             boolean freeText = numericList || key.equals("method") || key.equals("scheme");

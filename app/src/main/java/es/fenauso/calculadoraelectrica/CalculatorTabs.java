@@ -76,6 +76,9 @@ final class CalculatorTabs {
 
         screen.addView(strip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         screen.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        screen.addView(FormKeyboard.attach(activity, content));
+        screen.setFocusableInTouchMode(true);
+        screen.requestFocus();
         return screen;
     }
 
@@ -103,6 +106,7 @@ final class CalculatorTabs {
 
     private static String title(ProModule module) {
         return switch (module) {
+            case MEDICAL -> "Quirófanos";
             case CIRCUIT -> "Circuito";
             case RESISTANCE -> "Resistencias";
             case REACTIVE -> "Reactiva";

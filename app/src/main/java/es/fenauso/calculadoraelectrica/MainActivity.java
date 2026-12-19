@@ -28,7 +28,8 @@ public class MainActivity extends PdfResultActivity {
     private LinearLayout form, advancedBox;
     private Spinner mode, phase, loadType, material, insulation, breaker, section;
     private EditText load, voltage, powerFactor, length, temperature, maxDrop;
-    private TextView result, equation, loadHint, loadConversion, advancedButton, whyButton;
+    private ResultPanel result;
+    private TextView equation, loadHint, loadConversion, advancedButton, whyButton;
     private Button pdfButton;
 
     private boolean advancedVisible = false;
@@ -198,7 +199,9 @@ public class MainActivity extends PdfResultActivity {
         buttonRow.addView(reset, weightedStart(dp(5), dp(54), 1f));
         reset.setOnClickListener(v -> resetForm());
 
-        result = text("Introduce los datos y pulsa CALCULAR", 16, TEXT, false);
+        result = new ResultPanel(this);
+        result.setTextColor(TEXT);
+        result.setText("Introduce los datos y pulsa CALCULAR");
         result.setPadding(dp(16),dp(16),dp(16),dp(16));
         result.setBackground(roundRect(Color.WHITE, 14));
         LinearLayout.LayoutParams resultLp = new LinearLayout.LayoutParams(-1,-2);
@@ -787,7 +790,7 @@ public class MainActivity extends PdfResultActivity {
         e.setSingleLine(true);
         e.setPadding(dp(12),0,dp(12),0);
         DecimalInput.configure(e);
-        e.setBackground(roundRect(Color.rgb(242,244,247),10));
+        FormKeyboard.recess(e);
         e.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(48)));
         return e;
     }

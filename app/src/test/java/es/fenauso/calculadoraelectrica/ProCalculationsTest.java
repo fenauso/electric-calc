@@ -184,6 +184,21 @@ public class ProCalculationsTest {
         assertTrue(FieldIssues.keys(result).containsAll(java.util.Arrays.asList("i2", "breaking", "i2t")));
     }
 
+    @Test
+    public void checksMedicalRoomThresholdsIncludingStrictTransferTime() {
+        Map<String, String> fields = values("room=1 supply=1 earth=0.2 bond=0.1 isol=1 monitor=1"
+                + " outside=1 sensitivity=30 tt=1 touchac=24 reserve=1 lamp=1 transfer=0.5 hours=2"
+                + " watts=1200 floor=100 floorproof=1 risk=1 weekly=1");
+        String result = ProModule.MEDICAL.calculate(fields);
+        assertTrue(FieldIssues.keys(result).contains("transfer"));
+        assertTrue(FieldIssues.keys(result).contains("floor"));
+        assertTrue(!FieldIssues.keys(result).contains("earth"));
+        assertTrue(!FieldIssues.keys(result).contains("hours"));
+        fields.put("transfer", "0.499");
+        fields.put("floor", "0.8");
+        assertTrue(FieldIssues.keys(ProModule.MEDICAL.calculate(fields)).isEmpty());
+    }
+
     private static Map<String, String> values(String assignments) {
         Map<String, String> values = new HashMap<>();
         for (String assignment : assignments.split(" ")) {
