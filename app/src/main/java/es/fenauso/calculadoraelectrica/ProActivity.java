@@ -95,7 +95,10 @@ public final class ProActivity extends PdfResultActivity {
 
         Button calculate = action("Calcular", true);
         calculate.setOnClickListener(v -> calculate());
-        body.addView(calculate);
+        LinearLayout.LayoutParams calculateLayout = (LinearLayout.LayoutParams) calculate.getLayoutParams();
+        calculateLayout.topMargin = dp(20);
+        calculateLayout.bottomMargin = dp(20);
+        body.addView(calculate, calculateLayout);
         result = new ResultPanel(this);
         result.setTextIsSelectable(true);
         result.setPadding(dp(12), dp(12), dp(12), dp(12));

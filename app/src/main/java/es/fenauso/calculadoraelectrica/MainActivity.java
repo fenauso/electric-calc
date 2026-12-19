@@ -182,7 +182,6 @@ public class MainActivity extends PdfResultActivity {
         clearLp.topMargin = dp(8);
         clearRow.addView(clear, weightedEnd(dp(5), dp(48), 1f));
         clearRow.addView(example, weightedStart(dp(5), dp(48), 1f));
-        form.addView(clearRow, clearLp);
 
         Button calculate = new Button(this);
         calculate.setText("CALCULAR");
@@ -190,7 +189,10 @@ public class MainActivity extends PdfResultActivity {
         calculate.setTextSize(16);
         calculate.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         calculate.setBackground(roundRect(BLUE, 14));
-        buttonRow.addView(calculate, weightedEnd(dp(5), dp(54), 2f));
+        LinearLayout.LayoutParams calculateLayout = new LinearLayout.LayoutParams(-1, dp(54));
+        calculateLayout.topMargin = dp(20);
+        calculateLayout.bottomMargin = dp(20);
+        form.addView(calculate, calculateLayout);
         calculate.setOnClickListener(v -> calculate());
 
         Button reset = new Button(this);
@@ -199,7 +201,8 @@ public class MainActivity extends PdfResultActivity {
         reset.setTextSize(14);
         reset.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         reset.setBackground(roundRect(Color.rgb(238,242,247),14));
-        buttonRow.addView(reset, weightedStart(dp(5), dp(54), 1f));
+        form.addView(reset, new LinearLayout.LayoutParams(-1, dp(48)));
+        form.addView(clearRow, clearLp);
         reset.setOnClickListener(v -> resetForm());
 
         result = new ResultPanel(this);
