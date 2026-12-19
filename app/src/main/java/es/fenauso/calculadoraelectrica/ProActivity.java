@@ -132,7 +132,7 @@ public final class ProActivity extends PdfResultActivity {
         String[] parts = definition.split(":", 2);
         String key = parts[0];
         String[] options = parts[1].split("\\|");
-        LinearLayout row = unitChoices(key) == null ? new FieldFrame(this) : column();
+        LinearLayout row = new FieldFrame(this, unitChoices(key) != null);
         if (options.length > 1) {
             Spinner spinner = new Spinner(this);
             spinner.setId(View.generateViewId());
@@ -155,7 +155,7 @@ public final class ProActivity extends PdfResultActivity {
                 };
             }
             spinner.setSelection(state == null ? initial : state.getInt(key));
-            spinner.setMinimumHeight(dp(48));
+            spinner.setMinimumHeight(dp(FieldFrame.CONTROL_HEIGHT_DP));
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
                     clearResult();
@@ -166,7 +166,7 @@ public final class ProActivity extends PdfResultActivity {
             });
             inputs.put(key, spinner);
             row.addView(fieldLabel(spinner, ProHelp.selectionTitle(module, key), key));
-            row.addView(spinner);
+            row.addView(spinner, new LinearLayout.LayoutParams(-1, dp(FieldFrame.CONTROL_HEIGHT_DP)));
         } else {
             String[] field = options[0].split("=", 2);
 
@@ -239,16 +239,15 @@ public final class ProActivity extends PdfResultActivity {
         String[] choices = unitChoices(key);
         if (choices == null) {
             row.addView(label);
-            row.addView(input);
+            row.addView(input, new LinearLayout.LayoutParams(-1, dp(FieldFrame.CONTROL_HEIGHT_DP)));
             return;
         }
+        row.addView(label);
         LinearLayout line = new LinearLayout(this);
-        LinearLayout valueField = new FieldFrame(this);
-        valueField.addView(label);
-        valueField.addView(input, new LinearLayout.LayoutParams(-1, dp(48)));
-        LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, -2, 1);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, dp(FieldFrame.CONTROL_HEIGHT_DP), 1);
         valueLayout.setMarginEnd(dp(6));
-        line.addView(valueField, valueLayout);
+        line.addView(input, valueLayout);
         Spinner spinner = new Spinner(this);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -259,13 +258,8 @@ public final class ProActivity extends PdfResultActivity {
             @Override public void onNothingSelected(AdapterView<?> p) {}
         });
         units.put(key, spinner);
-        LinearLayout unitField = new FieldFrame(this);
-        TextView unitLabel = text("Unidad", 15);
-        FieldHelp.bind(unitLabel, spinner, "Unidad", () ->
-                "Selecciona " + choices[0] + " o " + choices[1] + " según la unidad del valor introducido.");
-        unitField.addView(unitLabel);
-        unitField.addView(spinner, new LinearLayout.LayoutParams(-1, dp(48)));
-        line.addView(unitField, new LinearLayout.LayoutParams(dp(108), -2));
+        spinner.setContentDescription("Unidad de " + label.getText());
+        line.addView(spinner, new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), dp(FieldFrame.CONTROL_HEIGHT_DP)));
         row.addView(line);
     }
 
@@ -297,7 +291,11 @@ public final class ProActivity extends PdfResultActivity {
 
     private TextView fieldLabel(View control, String title, String key) {
         TextView label = text(title, 15);
-        FieldHelp.bind(label, control, title, () -> ProHelp.field(module, key));
+        FieldHelp.bind(label, control, title, () -> {
+            String[] choices = unitChoices(key);
+            String message = ProHelp.field(module, key);
+            return choices == null ? message : message + " Selecciona " + choices[0] + " o " + choices[1] + " junto al valor.";
+        });
         labels.put(key, label);
         return label;
     }
@@ -314,8 +312,14 @@ public final class ProActivity extends PdfResultActivity {
         LinearLayout pair = null;
         android.content.res.Configuration config = getResources().getConfiguration();
         boolean twoColumns = config.screenWidthDp >= 360 && config.fontScale <= 1.2f;
-        for (String field : module.fields) {
+        for (int index = 0; index < module.fields.length; index++) {
+            String field = module.fields[index];
             String key = field.substring(0, field.indexOf(':'));
+            if (module == ProModule.CIRCUIT && key.equals("loadunit")) {
+                addCircuitLoad(body, module.fields[++index], field, state);
+                pair = null;
+                continue;
+            }
             int precedingChildren = body.getChildCount();
             if (module == ProModule.CIRCUIT && key.equals("use")) addCircuitTools(body);
             if (module == ProModule.CIRCUIT && key.equals("i2")) addCircuitVerification(body);
@@ -336,6 +340,7 @@ public final class ProActivity extends PdfResultActivity {
             View cell = rows.get(key);
             LinearLayout.LayoutParams layout = (LinearLayout.LayoutParams) cell.getLayoutParams();
             layout.width = 0;
+            layout.height = ViewGroup.LayoutParams.MATCH_PARENT;
             layout.weight = 1;
             if (pair.getChildCount() == 1) layout.setMarginEnd(dp(8));
             cell.setLayoutParams(layout);
@@ -343,9 +348,30 @@ public final class ProActivity extends PdfResultActivity {
         }
     }
 
+    private void addCircuitLoad(LinearLayout body, String load, String unit, Bundle state) {
+        FieldFrame group = new FieldFrame(this, true);
+        LinearLayout row = new LinearLayout(this);
+        addField(row, load, state);
+        addField(row, unit, state);
+        View valueField = rows.get("load");
+        View unitField = rows.get("loadunit");
+        for (View field : new View[]{valueField, unitField}) {
+            field.setBackground(null);
+            field.setPadding(0, 0, 0, 0);
+        }
+        LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, -1, 1);
+        valueLayout.setMarginEnd(dp(6));
+        valueField.setLayoutParams(valueLayout);
+        unitField.setLayoutParams(new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), -1));
+        group.addView(row);
+        LinearLayout.LayoutParams groupLayout = new LinearLayout.LayoutParams(-1, -2);
+        groupLayout.bottomMargin = dp(8);
+        body.addView(group, groupLayout);
+    }
+
     private boolean needsFullWidth(String definition, String key, int screenWidth) {
         if (key.equals("list") || key.equals("diameters") || key.equals("method") || key.equals("scheme")) return true;
-        if (unitChoices(key) != null && screenWidth < 460) return true;
+        if (unitChoices(key) != null && screenWidth < 400) return true;
         String[] options = definition.substring(definition.indexOf(':') + 1).split("\\|");
         if (options.length == 1) return false;
         android.graphics.Paint paint = new android.graphics.Paint();

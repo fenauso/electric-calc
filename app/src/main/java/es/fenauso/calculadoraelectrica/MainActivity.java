@@ -88,13 +88,14 @@ public class MainActivity extends PdfResultActivity {
         sectionHeader("Sistema y carga");
 
         phase = spinner(new String[]{"Monofásica", "Trifásica"});
-        loadType = spinner(new String[]{"Potencia (W)", "Intensidad (A)"});
-        addFieldPair("Sistema", phase, "Dato que conoces", loadType);
+        loadType = spinner(new String[]{"W", "A"});
+        loadType.setContentDescription("Unidad de la carga");
+        addField("Sistema", phase);
 
         LinearLayout loadRow = new LinearLayout(this);
         loadRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams loadRowLp = new LinearLayout.LayoutParams(-1,-2);
-        FieldFrame loadFrame = new FieldFrame(this);
+        FieldFrame loadFrame = new FieldFrame(this, true);
         LinearLayout.LayoutParams loadFrameLp = new LinearLayout.LayoutParams(-1,-2);
         loadFrameLp.bottomMargin = dp(8);
         load = edit("3500");
@@ -106,17 +107,18 @@ public class MainActivity extends PdfResultActivity {
         loadFrame.addView(loadHint);
         loadFrame.addView(loadRow, loadRowLp);
         form.addView(loadFrame, loadFrameLp);
-        LinearLayout.LayoutParams loadLp = new LinearLayout.LayoutParams(0,dp(48),1.55f);
+        LinearLayout.LayoutParams loadLp = new LinearLayout.LayoutParams(0,dp(FieldFrame.CONTROL_HEIGHT_DP),1f);
         loadLp.setMarginEnd(dp(6));
         loadRow.addView(load, loadLp);
+        loadRow.addView(loadType, new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), dp(FieldFrame.CONTROL_HEIGHT_DP)));
 
         loadConversion = text("≈ 16,01 A", 14, NAVY, true);
         loadConversion.setGravity(Gravity.CENTER);
         loadConversion.setPadding(dp(8),0,dp(8),0);
         loadConversion.setBackground(roundRect(Color.rgb(235,242,255),10));
-        LinearLayout.LayoutParams convLp = new LinearLayout.LayoutParams(0,dp(48),1f);
-        convLp.setMarginStart(dp(6));
-        loadRow.addView(loadConversion, convLp);
+        LinearLayout.LayoutParams convLp = new LinearLayout.LayoutParams(-1, dp(30));
+        convLp.topMargin = dp(5);
+        loadFrame.addView(loadConversion, convLp);
 
         voltage = edit("230");
         powerFactor = edit("0.95");
@@ -682,13 +684,13 @@ public class MainActivity extends PdfResultActivity {
         LinearLayout col1 = new FieldFrame(this);
         col1.addView(fieldLabel(label1, field1));
         col1.addView(field1);
-        LinearLayout.LayoutParams col1Lp = new LinearLayout.LayoutParams(0,-2,1f);
+        LinearLayout.LayoutParams col1Lp = new LinearLayout.LayoutParams(0,-1,1f);
         col1Lp.setMarginEnd(dp(6));
 
         LinearLayout col2 = new FieldFrame(this);
         col2.addView(fieldLabel(label2, field2));
         col2.addView(field2);
-        LinearLayout.LayoutParams col2Lp = new LinearLayout.LayoutParams(0,-2,1f);
+        LinearLayout.LayoutParams col2Lp = new LinearLayout.LayoutParams(0,-1,1f);
         col2Lp.setMarginStart(dp(6));
 
         row.addView(col1, col1Lp);
@@ -799,7 +801,7 @@ public class MainActivity extends PdfResultActivity {
         e.setPadding(dp(12),0,dp(12),0);
         DecimalInput.configure(e);
         FormKeyboard.recess(e);
-        e.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(48)));
+        e.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(FieldFrame.CONTROL_HEIGHT_DP)));
         return e;
     }
 
@@ -809,7 +811,7 @@ public class MainActivity extends PdfResultActivity {
         s.setAdapter(a);
         s.setBackground(roundRect(Color.rgb(242,244,247),10));
         s.setPadding(dp(8),0,dp(8),0);
-        s.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(50)));
+        s.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(FieldFrame.CONTROL_HEIGHT_DP)));
         return s;
     }
 

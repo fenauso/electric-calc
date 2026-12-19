@@ -6,7 +6,7 @@ import static es.fenauso.calculadoraelectrica.ProCalculations.*;
 
 enum ProModule {
     CIRCUIT("Circuito", "Dimensiona un circuito aguas abajo de un diferencial. Cálculo para cobre al aire en montajes tabulados.",
-            "loadunit:Potencia en W|Potencia en kW|Intensidad en A",
+            "loadunit:W|kW|A",
             "load:Carga máxima=2300",
             "phase:Monofásico|Trifásico equilibrado",
             "v:Tensión del suministro (V, opcional)",

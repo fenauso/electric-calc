@@ -314,7 +314,7 @@ final class ProHelp {
         }
         if (module == ProModule.CIRCUIT) {
             return switch (key) {
-                case "loadunit" -> "Unidad de la carga";
+                case "loadunit" -> "Unidad";
                 case "phase" -> "Tipo de suministro";
                 case "use" -> "Uso del circuito";
                 case "home" -> "Receptores o destino en vivienda";
