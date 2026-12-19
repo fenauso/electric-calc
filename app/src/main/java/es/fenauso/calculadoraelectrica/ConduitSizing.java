@@ -62,10 +62,13 @@ final class ConduitSizing {
 
     static String consultation(int mode) {
         StringBuilder text = new StringBuilder("ITC-BT-21 · Diámetro exterior mínimo del tubo (mm)\n\n")
-                .append(mode == 3 ? "Conductores: hasta 6 / 7 / 8 / 9 / 10\n" : "Conductores: 1 / 2 / 3 / 4 / 5\n");
+                .append(String.format(java.util.Locale.getDefault(), "%8s %7s %7s %7s %7s %7s%n",
+                        "mm²", mode == 3 ? "≤ 6" : "1", mode == 3 ? "7" : "2",
+                        mode == 3 ? "8" : "3", mode == 3 ? "9" : "4", mode == 3 ? "10" : "5"));
         for (int row = 0; row < DIAMETERS[mode].length; row++) {
-            text.append(SECTIONS[row]).append(" mm²: ");
-            for (int diameter : DIAMETERS[mode][row]) text.append(diameter == 0 ? "—" : diameter).append("  ");
+            text.append(String.format(java.util.Locale.getDefault(), "%8.1f", SECTIONS[row]));
+            for (int diameter : DIAMETERS[mode][row])
+                text.append(String.format(java.util.Locale.getDefault(), " %7s", diameter == 0 ? "—" : diameter));
             text.append('\n');
         }
         return text.append("\nSecciones distintas o cantidades fuera de tabla: usa la ocupación geométrica aplicable.").toString();

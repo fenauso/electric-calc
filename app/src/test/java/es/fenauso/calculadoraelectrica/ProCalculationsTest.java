@@ -173,6 +173,17 @@ public class ProCalculationsTest {
         assertEquals(123.0, CircuitTables.ampacity(6, 10, 6), 0);
     }
 
+    @Test
+    public void verifiesSelectedBreakerWithoutChangingInitialCircuitSizing() {
+        Map<String, String> fields = values("advanced=1 loadunit=0 load=3000 phase=0 v=230"
+                + " l=25 use=1 home=1 points=12 install=3 ins=0 loaded=1 pf=1 temp=40 group=1"
+                + " tube=2 i2=40 fault=3 breaking=2 i2t=1000000 rcdIn=40 upstream=32 sensitivity=30");
+        String result = ProModule.CIRCUIT.calculate(fields);
+        assertTrue(result.contains("PIA candidato: 16 A"));
+        assertTrue(result.contains("Sección de fase: " + ProCalculations.show(2.5)));
+        assertTrue(FieldIssues.keys(result).containsAll(java.util.Arrays.asList("i2", "breaking", "i2t")));
+    }
+
     private static Map<String, String> values(String assignments) {
         Map<String, String> values = new HashMap<>();
         for (String assignment : assignments.split(" ")) {

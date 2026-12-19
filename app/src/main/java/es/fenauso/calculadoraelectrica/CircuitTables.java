@@ -60,14 +60,17 @@ final class CircuitTables {
         StringBuilder text = new StringBuilder("ITC-BT-19 · Tabla 1 · Cobre al aire, 40 °C\n\n"
                 + "Método: columnas para 2 PVC / 3 PVC / 2 XLPE-EPR / 3 XLPE-EPR\n");
         for (int i = 0; i < METHODS.length; i++) {
-            text.append(METHODS[i]).append(": ");
-            for (int column : COLUMNS[i]) text.append(column == 0 ? "—" : column).append("  ");
+            text.append(String.format(Locale.getDefault(), "%-4s", METHODS[i]));
+            for (int column : COLUMNS[i]) text.append(String.format(Locale.getDefault(), "%6s", column == 0 ? "—" : column));
             text.append('\n');
         }
-        text.append("\nSección (mm²): intensidades (A), columnas 1 a 11\n");
+        text.append("\n").append(String.format(Locale.getDefault(), "%7s", "mm²"));
+        for (int col = 1; col <= 11; col++) text.append(String.format(Locale.getDefault(), "%6d", col));
+        text.append('\n');
         for (int row = 0; row < SECTIONS.length; row++) {
-            text.append(number(SECTIONS[row])).append(": ");
-            for (double current : AMPACITY[row]) text.append(current == 0 ? "—" : number(current)).append("  ");
+            text.append(String.format(Locale.getDefault(), "%7s", number(SECTIONS[row])));
+            for (double current : AMPACITY[row])
+                text.append(String.format(Locale.getDefault(), "%6s", current == 0 ? "—" : number(current)));
             text.append('\n');
         }
         return text.append("\nF con XLPE/EPR y G con PVC: desde 25 mm². "
@@ -76,14 +79,13 @@ final class CircuitTables {
     }
 
     static String homeTable() {
-        StringBuilder text = new StringBuilder("ITC-BT-25 · Tabla 1 · Datos usados en el dimensionamiento\n");
+        StringBuilder text = new StringBuilder("ITC-BT-25 · Tabla 1 · Circuitos de vivienda\n\n");
+        text.append(String.format(Locale.getDefault(), "%-47s %8s %10s %10s %8s%n",
+                "Circuito", "PIA (A)", "S (mm²)", "Tubo (mm)", "Puntos"));
         for (Home row : HOME) {
-            text.append("\n").append(row.type()).append("\nPIA: ")
-                    .append(row.breaker() == 0 ? "según ITC-BT-52" : row.breaker() + " A")
-                    .append("\nSección mínima: ").append(number(row.section())).append(" mm²")
-                    .append("\nDiámetro exterior de referencia: ").append(row.tube()).append(" mm");
-            if (row.points() > 0) text.append("\nMáximo de puntos: ").append(row.points());
-            text.append('\n');
+            text.append(String.format(Locale.getDefault(), "%-47s %8s %10s %10d %8s%n",
+                    row.type(), row.breaker() == 0 ? "BT-52" : row.breaker(), number(row.section()),
+                    row.tube(), row.points() == 0 ? "—" : row.points()));
         }
         return text.append("\nC4 se evalúa como circuito común. Consulta las notas de la tabla para variantes.").toString();
     }

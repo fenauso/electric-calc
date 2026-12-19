@@ -10,10 +10,15 @@ final class DecimalInput {
     private DecimalInput() {}
 
     static void configure(EditText input) {
+        alignRight(input);
         input.setKeyListener(DigitsKeyListener.getInstance("0123456789.,-"));
         input.setRawInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
         addLeadingZero(input);
+    }
+
+    static void alignRight(EditText input) {
+        input.setGravity(android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
     }
 
     static void addLeadingZero(EditText input) {

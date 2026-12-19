@@ -65,8 +65,7 @@ final class CircuitSizing {
         if (grouped > 1 && fg >= 1 && advanced && x.has("fg"))
             out.append("\n~ Confirma con la tabla aplicable que el montaje permite un factor de agrupamiento de 1.");
         double i2 = advanced ? x.optionalPositive("i2") : 0;
-        if (i2 > 0 && i2 < in) throw FieldIssues.invalid("i2", "I₂ no puede ser menor que la intensidad nominal del PIA.");
-        double izRequired = Math.max(in, i2 / 1.45);
+        double izRequired = in;
 
         double rho = insulation == 0 ? 0.02083 : 0.02273;
         double currentDrop = home == null ? ib : in;
@@ -81,7 +80,7 @@ final class CircuitSizing {
             double section = CircuitTables.SECTIONS[row];
             double corrected = CircuitTables.ampacity(row, column, method) * ft * fg;
             double drop = 100 * factor * currentDrop * length * (rho * pf / section + reactivePart) / voltage;
-            if (section >= minimum && corrected >= izRequired && drop <= limit && i2t <= Math.pow(k * section, 2)) {
+            if (section >= minimum && corrected >= izRequired && drop <= limit) {
                 chosen = section;
                 iz = corrected;
                 pct = drop;
@@ -117,13 +116,19 @@ final class CircuitSizing {
         if (!advanced) return out.append("\n~ Abre Datos de instalación para verificar diferencial, cortocircuito y tubo.").toString();
 
         out.append("\n# Comprobaciones de protección");
-        if (i2 > 0) out.append("\nSobrecarga: I₂ ≤ 1,45 × Iz con el valor declarado.");
+        if (i2 > 0 && i2 < in) out.append(FieldIssues.warning("i2", "I₂ declarada es inferior al calibre del PIA propuesto."));
+        else if (i2 > 1.45 * iz) out.append(FieldIssues.warning("i2", "El PIA declarado no cumple I₂ ≤ 1,45 × Iz para la sección propuesta."));
+        else if (i2 > 0) out.append("\nSobrecarga: I₂ ≤ 1,45 × Iz con el valor declarado.");
         else out.append(FieldIssues.warning("i2", "Pendiente comprobar I₂ ≤ 1,45 × Iz con la ficha del PIA."));
         double fault = x.optionalPositive("fault"), breaking = x.optionalPositive("breaking");
-        if (fault == 0 || breaking == 0) out.append(FieldIssues.warning("", "Pendiente comprobar poder de corte del PIA."));
+        if (fault > 0) out.append("\nPoder de corte mínimo requerido: ").append(show(fault)).append(" kA.");
+        if (fault == 0 || breaking == 0) out.append(FieldIssues.warning("", "Pendiente comparar el poder de corte del PIA."));
         else if (breaking < fault) out.append(FieldIssues.warning("breaking", "Poder de corte inferior al cortocircuito máximo previsto."));
         else out.append("\nPoder de corte: suficiente para la corriente máxima declarada.");
-        if (i2t > 0) out.append("\nEnergía pasante admisible del cable: ").append(show(Math.pow(k * chosen, 2))).append(" A²s");
+        double cableEnergy = Math.pow(k * chosen, 2);
+        out.append("\nEnergía pasante máxima admisible del cable: ").append(show(cableEnergy)).append(" A²s");
+        if (i2t > cableEnergy) out.append(FieldIssues.warning("i2t", "La energía pasante del PIA supera k²S² para la sección propuesta."));
+        else if (i2t > 0) out.append("\nEnergía pasante del PIA: dentro del límite del cable.");
         else out.append(FieldIssues.warning("i2t", "Pendiente comprobar I²t ≤ k²S² con la energía pasante del PIA."));
         out.append("\n~ Verifica el tiempo de desconexión a la corriente mínima de defecto y la curva del PIA.");
         double rcd = x.optionalPositive("rcdIn"), upstream = x.optionalPositive("upstream");

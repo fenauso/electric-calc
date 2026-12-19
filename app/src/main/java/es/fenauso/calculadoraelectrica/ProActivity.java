@@ -36,6 +36,8 @@ public final class ProActivity extends PdfResultActivity {
     private ScrollView scroll;
     private TextView result;
     private boolean circuitExpanded;
+    private boolean circuitVerification;
+    private Button circuitVerificationButton;
     private Button pdfButton;
     private LinearLayout projectDetails;
     private final java.util.List<View> detailedProjectHeadings = new java.util.ArrayList<>();
@@ -60,6 +62,8 @@ public final class ProActivity extends PdfResultActivity {
         detailedProjectHeadings.clear();
         Bundle state = drafts.getBundle(module.name());
         circuitExpanded = state != null && state.getBoolean("circuitExpanded");
+        circuitVerification = state != null && state.getBoolean("circuitVerification");
+        circuitVerificationButton = null;
 
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -87,10 +91,13 @@ public final class ProActivity extends PdfResultActivity {
         actions.addView(example, new LinearLayout.LayoutParams(0, dp(48), 1));
         body.addView(actions);
         body.addView(text("Valores iniciales de ejemplo. Para una instalación real, usa sus datos.", 13));
-        for (String field : module.fields) {
-            if (module == ProModule.PV_PROJECT) addProjectHeading(body, field.substring(0, field.indexOf(':')));
-            if (module == ProModule.CIRCUIT && field.startsWith("use:")) addCircuitTools(body);
-            addField(body, field, state);
+        if (module == ProModule.CIRCUIT) {
+            addCircuitForm(body, state);
+        } else {
+            for (String field : module.fields) {
+                if (module == ProModule.PV_PROJECT) addProjectHeading(body, field.substring(0, field.indexOf(':')));
+                addField(body, field, state);
+            }
         }
 
         Button calculate = action("Calcular", true);
@@ -136,7 +143,16 @@ public final class ProActivity extends PdfResultActivity {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spinner.setAdapter(adapter);
-            spinner.setSelection(state == null ? 0 : state.getInt(key));
+            int initial = 0;
+            if (module == ProModule.CIRCUIT) {
+                initial = switch (key) {
+                    case "use", "home", "loaded" -> 1;
+                    case "install" -> 3;
+                    case "tube" -> 2;
+                    default -> 0;
+                };
+            }
+            spinner.setSelection(state == null ? initial : state.getInt(key));
             spinner.setMinimumHeight(dp(48));
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
@@ -156,15 +172,28 @@ public final class ProActivity extends PdfResultActivity {
             input.setId(View.generateViewId());
             input.setSingleLine(true);
 
-            boolean freeText = key.equals("list") || key.equals("method") || key.equals("scheme");
+            boolean numericList = key.equals("list") || key.equals("diameters");
+            boolean freeText = numericList || key.equals("method") || key.equals("scheme");
             if (freeText) {
                 input.setInputType(InputType.TYPE_CLASS_TEXT);
-                if (key.equals("list")) DecimalInput.addLeadingZero(input);
+                if (numericList) {
+                    DecimalInput.alignRight(input);
+                    DecimalInput.addLeadingZero(input);
+                }
             } else {
                 DecimalInput.configure(input);
             }
             String example = ProExamples.value(module, key, field.length == 2 ? field[1] : "");
             input.setText(state == null ? example : state.getString(key, ""));
+            if (module == ProModule.CIRCUIT) {
+                switch (key) {
+                    case "v" -> input.setHint("230 / 400");
+                    case "i2" -> input.setHint("De la ficha del PIA");
+                    case "breaking" -> input.setHint("De la ficha del PIA");
+                    case "i2t" -> input.setHint("De la curva del PIA");
+                    default -> { }
+                }
+            }
             input.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) { clearResult(); }
@@ -274,6 +303,57 @@ public final class ProActivity extends PdfResultActivity {
                 .show();
     }
 
+    private void addCircuitForm(LinearLayout body, Bundle state) {
+        LinearLayout pair = null;
+        boolean twoColumns = getResources().getConfiguration().screenWidthDp >= 360
+                && getResources().getConfiguration().fontScale <= 1.2f;
+        for (String field : module.fields) {
+            String key = field.substring(0, field.indexOf(':'));
+            if (key.equals("use")) addCircuitTools(body);
+            if (key.equals("i2")) {
+                circuitVerificationButton = action(circuitVerification ? "Ocultar verificación del PIA" : "Verificar un PIA elegido", false);
+                circuitVerificationButton.setOnClickListener(v -> {
+                    circuitVerification = !circuitVerification;
+                    circuitVerificationButton.setText(circuitVerification ? "Ocultar verificación del PIA" : "Verificar un PIA elegido");
+                    clearResult();
+                    updateVisibleFields();
+                });
+                body.addView(circuitVerificationButton);
+            }
+            boolean wide = (" loadunit phase use home install ins loaded tube diameters i2 ").contains(" " + key + " ");
+            if (!twoColumns || wide) {
+                pair = null;
+                addField(body, field, state);
+                continue;
+            }
+            if (pair == null) {
+                pair = new LinearLayout(this);
+                body.addView(pair, new LinearLayout.LayoutParams(-1, -2));
+            }
+            addField(pair, field, state);
+            View cell = rows.get(key);
+            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
+            if (pair.getChildCount() == 1) layout.setMarginEnd(dp(8));
+            cell.setLayoutParams(layout);
+            if (pair.getChildCount() == 2) pair = null;
+        }
+    }
+
+    private void showCircuitTable(String title, String value) {
+        TextView table = text(value, 13);
+        table.setTypeface(android.graphics.Typeface.MONOSPACE);
+        table.setHorizontallyScrolling(true);
+        table.setTextIsSelectable(true);
+        table.setPadding(dp(12), dp(12), dp(12), dp(12));
+        android.widget.HorizontalScrollView across = new android.widget.HorizontalScrollView(this);
+        across.setScrollbarFadingEnabled(false);
+        across.addView(table, new android.widget.FrameLayout.LayoutParams(-2, -2));
+        ScrollView down = new ScrollView(this);
+        down.addView(across, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        new AlertDialog.Builder(this).setTitle(title).setView(down)
+                .setPositiveButton("Cerrar", null).show();
+    }
+
     private void addCircuitTools(LinearLayout body) {
         Button advanced = action(circuitExpanded ? "Ocultar datos de instalación" : "Datos de instalación", false);
         advanced.setOnClickListener(v -> {
@@ -293,7 +373,7 @@ public final class ProActivity extends PdfResultActivity {
                     case 1 -> CircuitTables.homeTable();
                     default -> ConduitSizing.consultation(selected - 2);
                 };
-                showHelp(names[selected], table);
+                showCircuitTable(names[selected], table);
             }).show();
         });
         body.addView(tables);
@@ -309,6 +389,8 @@ public final class ProActivity extends PdfResultActivity {
             visible(home, "home", "points");
             boolean tube = circuitExpanded && ((Spinner) inputs.get("tube")).getSelectedItemPosition() > 0;
             visible(tube, "diameters");
+            circuitVerificationButton.setVisibility(circuitExpanded ? View.VISIBLE : View.GONE);
+            visible(circuitExpanded && circuitVerification, "i2", "breaking", "i2t");
             visible(tube && ((Spinner) inputs.get("phase")).getSelectedItemPosition() == 1, "neutral");
         }
         if (module == ProModule.PV_PROJECT && rows.containsKey("ec")) {
@@ -351,7 +433,14 @@ public final class ProActivity extends PdfResultActivity {
         inputs.forEach((key, view) -> values.put(key, view instanceof Spinner
                 ? Integer.toString(((Spinner) view).getSelectedItemPosition()) : ((EditText) view).getText().toString()));
         try {
-            if (module == ProModule.CIRCUIT) values.put("advanced", circuitExpanded ? "1" : "0");
+            if (module == ProModule.CIRCUIT) {
+                values.put("advanced", circuitExpanded ? "1" : "0");
+                if (!circuitVerification) {
+                    values.remove("i2");
+                    values.remove("breaking");
+                    values.remove("i2t");
+                }
+            }
             String[] missing = module.requiredFields(values);
             if (missing.length > 0) {
                 firstMissing = rows.get(missing[0]);
@@ -552,7 +641,10 @@ public final class ProActivity extends PdfResultActivity {
             else state.putString(key, ((EditText) view).getText().toString());
         });
         units.forEach((key, spinner) -> state.putInt("unit." + key, spinner.getSelectedItemPosition()));
-        if (module == ProModule.CIRCUIT) state.putBoolean("circuitExpanded", circuitExpanded);
+        if (module == ProModule.CIRCUIT) {
+            state.putBoolean("circuitExpanded", circuitExpanded);
+            state.putBoolean("circuitVerification", circuitVerification);
+        }
         drafts.putBundle(module.name(), state);
     }
 
