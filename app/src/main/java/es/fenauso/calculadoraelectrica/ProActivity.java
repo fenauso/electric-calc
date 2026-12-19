@@ -134,11 +134,14 @@ public final class ProActivity extends PdfResultActivity {
         String[] options = parts[1].split("\\|");
         LinearLayout row = new FieldFrame(this, unitChoices(key) != null);
         if (options.length > 1) {
-            Spinner spinner = new Spinner(this);
+            boolean circuitUnit = module == ProModule.CIRCUIT && key.equals("loadunit");
+            Spinner spinner = circuitUnit ? new UnitSelector(this, options) : new Spinner(this);
             spinner.setId(View.generateViewId());
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spinner.setAdapter(adapter);
+            if (!circuitUnit) {
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinner.setAdapter(adapter);
+            }
             int initial = 0;
             if (module == ProModule.CIRCUIT) {
                 initial = switch (key) {
@@ -248,10 +251,7 @@ public final class ProActivity extends PdfResultActivity {
         LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, dp(FieldFrame.CONTROL_HEIGHT_DP), 1);
         valueLayout.setMarginEnd(dp(6));
         line.addView(input, valueLayout);
-        Spinner spinner = new Spinner(this);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
+        UnitSelector spinner = new UnitSelector(this, choices);
         spinner.setSelection(state == null ? 0 : state.getInt("unit." + key));
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { clearResult(); }
@@ -259,7 +259,7 @@ public final class ProActivity extends PdfResultActivity {
         });
         units.put(key, spinner);
         spinner.setContentDescription("Unidad de " + label.getText());
-        line.addView(spinner, new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), dp(FieldFrame.CONTROL_HEIGHT_DP)));
+        line.addView(spinner, new LinearLayout.LayoutParams(spinner.preferredWidth(), dp(FieldFrame.CONTROL_HEIGHT_DP)));
         row.addView(line);
     }
 
@@ -362,7 +362,10 @@ public final class ProActivity extends PdfResultActivity {
         LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, -1, 1);
         valueLayout.setMarginEnd(dp(6));
         valueField.setLayoutParams(valueLayout);
-        unitField.setLayoutParams(new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), -1));
+        UnitSelector selector = (UnitSelector) inputs.get("loadunit");
+        int labelWidth = (int) Math.ceil(labels.get("loadunit").getPaint().measureText(
+                labels.get("loadunit").getText().toString()));
+        unitField.setLayoutParams(new LinearLayout.LayoutParams(Math.max(labelWidth, selector.preferredWidth()), -1));
         group.addView(row);
         LinearLayout.LayoutParams groupLayout = new LinearLayout.LayoutParams(-1, -2);
         groupLayout.bottomMargin = dp(8);

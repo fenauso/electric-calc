@@ -9,7 +9,6 @@ import android.widget.LinearLayout;
 
 final class FieldFrame extends LinearLayout {
     static final int CONTROL_HEIGHT_DP = 44;
-    static final int UNIT_WIDTH_DP = 80;
     private final Paint rule;
     private final boolean controlsAligned;
 

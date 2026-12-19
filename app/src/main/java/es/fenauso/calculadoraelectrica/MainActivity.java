@@ -26,7 +26,8 @@ public class MainActivity extends PdfResultActivity {
     private static final int AMBER = Color.rgb(181,105,0);
 
     private LinearLayout form, advancedBox;
-    private Spinner mode, phase, loadType, material, insulation, breaker, section;
+    private Spinner mode, phase, material, insulation, breaker, section;
+    private UnitSelector loadType;
     private EditText load, voltage, powerFactor, length, temperature, maxDrop;
     private ResultPanel result;
     private TextView equation, loadHint, loadConversion, advancedButton, whyButton;
@@ -88,7 +89,7 @@ public class MainActivity extends PdfResultActivity {
         sectionHeader("Sistema y carga");
 
         phase = spinner(new String[]{"Monofásica", "Trifásica"});
-        loadType = spinner(new String[]{"W", "A"});
+        loadType = new UnitSelector(this, new String[]{"W", "A"});
         loadType.setContentDescription("Unidad de la carga");
         addField("Sistema", phase);
 
@@ -110,7 +111,7 @@ public class MainActivity extends PdfResultActivity {
         LinearLayout.LayoutParams loadLp = new LinearLayout.LayoutParams(0,dp(FieldFrame.CONTROL_HEIGHT_DP),1f);
         loadLp.setMarginEnd(dp(6));
         loadRow.addView(load, loadLp);
-        loadRow.addView(loadType, new LinearLayout.LayoutParams(dp(FieldFrame.UNIT_WIDTH_DP), dp(FieldFrame.CONTROL_HEIGHT_DP)));
+        loadRow.addView(loadType, new LinearLayout.LayoutParams(loadType.preferredWidth(), dp(FieldFrame.CONTROL_HEIGHT_DP)));
 
         loadConversion = text("≈ 16,01 A", 14, NAVY, true);
         loadConversion.setGravity(Gravity.CENTER);
