@@ -129,7 +129,7 @@ public final class ProActivity extends PdfResultActivity {
         String[] parts = definition.split(":", 2);
         String key = parts[0];
         String[] options = parts[1].split("\\|");
-        LinearLayout row = column();
+        LinearLayout row = unitChoices(key) == null ? new FieldFrame(this) : column();
         if (options.length > 1) {
             Spinner spinner = new Spinner(this);
             spinner.setId(View.generateViewId());
@@ -204,7 +204,9 @@ public final class ProActivity extends PdfResultActivity {
             addInput(row, fieldLabel(input, title, key), input, key, state);
         }
         rows.put(key, row);
-        body.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams frameLayout = new LinearLayout.LayoutParams(-1, -2);
+        frameLayout.bottomMargin = dp(8);
+        body.addView(row, frameLayout);
     }
 
     private Button action(String label, boolean primary) {
@@ -238,10 +240,12 @@ public final class ProActivity extends PdfResultActivity {
             return;
         }
         LinearLayout line = new LinearLayout(this);
-        LinearLayout valueField = column();
+        LinearLayout valueField = new FieldFrame(this);
         valueField.addView(label);
         valueField.addView(input, new LinearLayout.LayoutParams(-1, dp(48)));
-        line.addView(valueField, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams valueLayout = new LinearLayout.LayoutParams(0, -2, 1);
+        valueLayout.setMarginEnd(dp(6));
+        line.addView(valueField, valueLayout);
         Spinner spinner = new Spinner(this);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -252,7 +256,7 @@ public final class ProActivity extends PdfResultActivity {
             @Override public void onNothingSelected(AdapterView<?> p) {}
         });
         units.put(key, spinner);
-        LinearLayout unitField = column();
+        LinearLayout unitField = new FieldFrame(this);
         TextView unitLabel = text("Unidad", 15);
         FieldHelp.bind(unitLabel, spinner, "Unidad", () ->
                 "Selecciona " + choices[0] + " o " + choices[1] + " según la unidad del valor introducido.");
@@ -327,7 +331,9 @@ public final class ProActivity extends PdfResultActivity {
             }
             addField(pair, field, state);
             View cell = rows.get(key);
-            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, 1);
+            LinearLayout.LayoutParams layout = (LinearLayout.LayoutParams) cell.getLayoutParams();
+            layout.width = 0;
+            layout.weight = 1;
             if (pair.getChildCount() == 1) layout.setMarginEnd(dp(8));
             cell.setLayoutParams(layout);
             if (pair.getChildCount() == 2) pair = null;
@@ -342,7 +348,7 @@ public final class ProActivity extends PdfResultActivity {
         android.graphics.Paint paint = new android.graphics.Paint();
         paint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
                 16, getResources().getDisplayMetrics()));
-        float available = dp((screenWidth - 48) / 2 - 38);
+        float available = dp((screenWidth - 48) / 2 - 56);
         for (String option : options) {
             if (paint.measureText(option) > available) return true;
         }
@@ -551,14 +557,16 @@ public final class ProActivity extends PdfResultActivity {
     private void saveEquipment(String family, String keys) {
         EditText name = new EditText(this);
         name.setSingleLine(true);
-        name.setHint("Fabricante y modelo");
+        FormKeyboard.recess(name);
         LinearLayout form = column();
         form.setPadding(dp(20), 0, dp(20), 0);
         TextView nameLabel = text("Fabricante y modelo", 15);
         FieldHelp.bind(nameLabel, name, "Fabricante y modelo", () ->
                 "Escribe el nombre con el que quieres identificar esta ficha de " + family + " al cargarla o borrarla.");
-        form.addView(nameLabel);
-        form.addView(name);
+        FieldFrame nameFrame = new FieldFrame(this);
+        nameFrame.addView(nameLabel);
+        nameFrame.addView(name);
+        form.addView(nameFrame);
         new AlertDialog.Builder(this).setTitle("Guardar ficha de " + family).setView(form)
                 .setPositiveButton("Guardar", (dialog, which) -> {
                     String model = name.getText().toString().trim();

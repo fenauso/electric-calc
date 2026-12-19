@@ -94,15 +94,18 @@ public class MainActivity extends PdfResultActivity {
         LinearLayout loadRow = new LinearLayout(this);
         loadRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams loadRowLp = new LinearLayout.LayoutParams(-1,-2);
-        loadRowLp.setMargins(0,0,0,dp(12));
+        FieldFrame loadFrame = new FieldFrame(this);
+        LinearLayout.LayoutParams loadFrameLp = new LinearLayout.LayoutParams(-1,-2);
+        loadFrameLp.bottomMargin = dp(8);
         load = edit("3500");
         loadHint = label("");
         FieldHelp.bind(loadHint, load, "Potencia de la carga (W)", () ->
                 loadType.getSelectedItemPosition() == 0
                         ? "Introduce la potencia total de los aparatos que alimentará el circuito. La app calcula los amperios equivalentes."
                         : "Introduce en amperios la corriente que consume la carga. La app calcula la potencia equivalente.");
-        form.addView(loadHint);
-        form.addView(loadRow, loadRowLp);
+        loadFrame.addView(loadHint);
+        loadFrame.addView(loadRow, loadRowLp);
+        form.addView(loadFrame, loadFrameLp);
         LinearLayout.LayoutParams loadLp = new LinearLayout.LayoutParams(0,dp(48),1.55f);
         loadLp.setMarginEnd(dp(6));
         loadRow.addView(load, loadLp);
@@ -679,15 +682,13 @@ public class MainActivity extends PdfResultActivity {
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1,-2);
         rowLp.setMargins(0,0,0,dp(12));
 
-        LinearLayout col1 = new LinearLayout(this);
-        col1.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout col1 = new FieldFrame(this);
         col1.addView(fieldLabel(label1, field1));
         col1.addView(field1);
         LinearLayout.LayoutParams col1Lp = new LinearLayout.LayoutParams(0,-2,1f);
         col1Lp.setMarginEnd(dp(6));
 
-        LinearLayout col2 = new LinearLayout(this);
-        col2.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout col2 = new FieldFrame(this);
         col2.addView(fieldLabel(label2, field2));
         col2.addView(field2);
         LinearLayout.LayoutParams col2Lp = new LinearLayout.LayoutParams(0,-2,1f);
@@ -722,8 +723,12 @@ public class MainActivity extends PdfResultActivity {
     private void addField(String name, View view) { addFieldTo(form, name, view); }
 
     private void addFieldTo(LinearLayout parent, String name, View view) {
-        parent.addView(fieldLabel(name, view));
-        parent.addView(view);
+        FieldFrame frame = new FieldFrame(this);
+        frame.addView(fieldLabel(name, view));
+        frame.addView(view);
+        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
+        layout.bottomMargin = dp(8);
+        parent.addView(frame, layout);
     }
 
     private TextView smallAction(String caption) {
