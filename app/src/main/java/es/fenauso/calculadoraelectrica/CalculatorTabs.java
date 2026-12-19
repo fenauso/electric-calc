@@ -103,6 +103,7 @@ final class CalculatorTabs {
 
     private static String title(ProModule module) {
         return switch (module) {
+            case CIRCUIT -> "Circuito";
             case RESISTANCE -> "Resistencias";
             case REACTIVE -> "Reactiva";
             case CONDUIT -> "Tubos";

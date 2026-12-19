@@ -60,6 +60,17 @@ final class ConduitSizing {
                 + " conductores. Para conductores iguales dentro del rango, usa la tabla.";
     }
 
+    static String consultation(int mode) {
+        StringBuilder text = new StringBuilder("ITC-BT-21 · Diámetro exterior mínimo del tubo (mm)\n\n")
+                .append(mode == 3 ? "Conductores: hasta 6 / 7 / 8 / 9 / 10\n" : "Conductores: 1 / 2 / 3 / 4 / 5\n");
+        for (int row = 0; row < DIAMETERS[mode].length; row++) {
+            text.append(SECTIONS[row]).append(" mm²: ");
+            for (int diameter : DIAMETERS[mode][row]) text.append(diameter == 0 ? "—" : diameter).append("  ");
+            text.append('\n');
+        }
+        return text.append("\nSecciones distintas o cantidades fuera de tabla: usa la ocupación geométrica aplicable.").toString();
+    }
+
     static int tableDiameter(int mode, double section, int count) {
         int column = mode == 3 ? Math.max(0, count - 6) : count - 1;
         if (column >= 0 && column < 5) {

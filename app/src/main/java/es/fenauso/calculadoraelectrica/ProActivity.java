@@ -35,6 +35,7 @@ public final class ProActivity extends PdfResultActivity {
     private ProModule module;
     private ScrollView scroll;
     private TextView result;
+    private boolean circuitExpanded;
     private Button pdfButton;
     private LinearLayout projectDetails;
     private final java.util.List<View> detailedProjectHeadings = new java.util.ArrayList<>();
@@ -58,6 +59,7 @@ public final class ProActivity extends PdfResultActivity {
         projectDetails = null;
         detailedProjectHeadings.clear();
         Bundle state = drafts.getBundle(module.name());
+        circuitExpanded = state != null && state.getBoolean("circuitExpanded");
 
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -87,6 +89,7 @@ public final class ProActivity extends PdfResultActivity {
         body.addView(text("Valores iniciales de ejemplo. Para una instalación real, usa sus datos.", 13));
         for (String field : module.fields) {
             if (module == ProModule.PV_PROJECT) addProjectHeading(body, field.substring(0, field.indexOf(':')));
+            if (module == ProModule.CIRCUIT && field.startsWith("use:")) addCircuitTools(body);
             addField(body, field, state);
         }
 
@@ -271,7 +274,43 @@ public final class ProActivity extends PdfResultActivity {
                 .show();
     }
 
+    private void addCircuitTools(LinearLayout body) {
+        Button advanced = action(circuitExpanded ? "Ocultar datos de instalación" : "Datos de instalación", false);
+        advanced.setOnClickListener(v -> {
+            circuitExpanded = !circuitExpanded;
+            advanced.setText(circuitExpanded ? "Ocultar datos de instalación" : "Datos de instalación");
+            clearResult();
+            updateVisibleFields();
+        });
+        body.addView(advanced);
+        Button tables = action("Consultar tablas REBT", false);
+        tables.setOnClickListener(v -> {
+            String[] names = {"ITC-BT-19 · Intensidades y PE", "ITC-BT-25 · Circuitos de vivienda",
+                    "ITC-BT-21 · Superficie", "ITC-BT-21 · Empotrado", "ITC-BT-21 · Al aire", "ITC-BT-21 · Enterrado"};
+            new AlertDialog.Builder(this).setTitle("Tablas REBT").setItems(names, (dialog, selected) -> {
+                String table = switch (selected) {
+                    case 0 -> CircuitTables.ampacityTable();
+                    case 1 -> CircuitTables.homeTable();
+                    default -> ConduitSizing.consultation(selected - 2);
+                };
+                showHelp(names[selected], table);
+            }).show();
+        });
+        body.addView(tables);
+    }
+
     private void updateVisibleFields() {
+        if (module == ProModule.CIRCUIT && rows.containsKey("diameters")) {
+            for (String key : rows.keySet()) {
+                boolean basic = (" loadunit load phase v l ").contains(" " + key + " ");
+                visible(basic || circuitExpanded, key);
+            }
+            boolean home = circuitExpanded && ((Spinner) inputs.get("use")).getSelectedItemPosition() == 1;
+            visible(home, "home", "points");
+            boolean tube = circuitExpanded && ((Spinner) inputs.get("tube")).getSelectedItemPosition() > 0;
+            visible(tube, "diameters");
+            visible(tube && ((Spinner) inputs.get("phase")).getSelectedItemPosition() == 1, "neutral");
+        }
         if (module == ProModule.PV_PROJECT && rows.containsKey("ec")) {
             boolean detailed = ((Spinner) inputs.get("design")).getSelectedItemPosition() == 0;
             for (View heading : detailedProjectHeadings) heading.setVisibility(detailed ? View.VISIBLE : View.GONE);
@@ -312,6 +351,7 @@ public final class ProActivity extends PdfResultActivity {
         inputs.forEach((key, view) -> values.put(key, view instanceof Spinner
                 ? Integer.toString(((Spinner) view).getSelectedItemPosition()) : ((EditText) view).getText().toString()));
         try {
+            if (module == ProModule.CIRCUIT) values.put("advanced", circuitExpanded ? "1" : "0");
             String[] missing = module.requiredFields(values);
             if (missing.length > 0) {
                 firstMissing = rows.get(missing[0]);
@@ -329,7 +369,8 @@ public final class ProActivity extends PdfResultActivity {
             }
             for (String key : FieldIssues.keys(answer)) markField(key);
             result.setText(CalculationResult.format(answer.startsWith("# ") ? answer : "# Resultado\n" + answer));
-            result.setTextColor(GREEN);
+            result.setTextColor(module == ProModule.CIRCUIT && answer.contains("Resultado provisional")
+                    ? CalculationResult.ALERT : GREEN);
             pdfButton.setVisibility(View.VISIBLE);
         } catch (FieldIssues.Invalid e) {
             StringBuilder message = new StringBuilder(e.getMessage());
@@ -511,6 +552,7 @@ public final class ProActivity extends PdfResultActivity {
             else state.putString(key, ((EditText) view).getText().toString());
         });
         units.forEach((key, spinner) -> state.putInt("unit." + key, spinner.getSelectedItemPosition()));
+        if (module == ProModule.CIRCUIT) state.putBoolean("circuitExpanded", circuitExpanded);
         drafts.putBundle(module.name(), state);
     }
 

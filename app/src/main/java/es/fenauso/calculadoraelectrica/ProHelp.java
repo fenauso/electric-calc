@@ -6,6 +6,7 @@ final class ProHelp {
     static String overview(ProModule module) {
         return switch (module) {
             case RESISTANCE -> "Elige ley de Ohm para obtener la tercera magnitud y la potencia. Usa Serie o Paralelo para combinar resistencias, o Conductor para estimar su resistencia a una temperatura dada.";
+            case CIRCUIT -> "Introduce la carga y la longitud para estimar la sección y el PIA. En Datos de instalación puedes ajustar los criterios de cálculo y verificar el diferencial. Consulta las tablas para elegir el tipo de circuito y el método.";
             case REACTIVE -> "Introduce la potencia activa y los valores de cos φ de una carga inductiva. El resultado expresa los kvar totales y los µF de cada rama. Para elegir la batería comercial, comprueba armónicos y variación de carga.";
             case CONDUIT -> "La ITC-BT-21 distingue el diámetro exterior nominal de la tabla y el diámetro interior libre del cálculo de ocupación. Elige el criterio que corresponda y comprueba también las características mecánicas del tubo.";
             case ENERGY -> "Calcula energía y coste para un periodo con un precio por kWh. Si tienes varias tarifas, calcula cada periodo y suma los costes de energía; incorpora los términos fijos y los impuestos una sola vez.";
@@ -30,6 +31,37 @@ final class ProHelp {
                 case "l" -> "Longitud total del conductor que quieres calcular. Si buscas la resistencia de ida y vuelta, suma ambos recorridos.";
                 case "s" -> "Área de la parte conductora en mm², según la ficha del cable.";
                 case "t" -> "Temperatura de trabajo del conductor. A 20 °C se usa la resistividad de referencia.";
+                default -> throw new IllegalArgumentException(key);
+            };
+            case CIRCUIT -> switch (key) {
+                case "loadunit" -> "Elige la unidad de la carga máxima simultánea.";
+                case "load" -> "Potencia activa eléctrica absorbida o corriente de línea de diseño.";
+                case "phase" -> "En trifásica se usa la tensión entre fases. Verifica armónicos y neutro para cargas no equilibradas.";
+                case "v" -> "Por defecto se usan 230 V en monofásica y 400 V en trifásica.";
+                case "l" -> "Introduce la longitud de ida desde el origen del circuito.";
+                case "use" -> "Selecciona el uso. La clasificación de vivienda depende del receptor y del número de puntos.";
+                case "home" -> "Selecciona el destino del circuito. La tabla asigna el PIA y la sección mínima.";
+                case "points" -> "Indica el número de puntos que dependen del mismo circuito.";
+                case "install" -> "Selecciona el método de la tabla de cobre al aire. Para instalación enterrada, aluminio u otras disposiciones se necesita otra tabla.";
+                case "ins" -> "El aislamiento determina la columna de intensidad admisible y la resistividad de cálculo.";
+                case "loaded" -> "Cuenta conductores que transportan corriente en servicio. El modelo trifásico supone carga equilibrada y no cubre neutros cargados por armónicos.";
+                case "pf" -> "Obligatorio para confirmar conversión de potencia a corriente. Con amperios conocidos, se usa en el cálculo de caída si se indica.";
+                case "temp" -> "La tabla parte de 40 °C. Para otro valor introduce su factor documentado.";
+                case "ft" -> "Usa el factor correspondiente a la norma, referencia de 40 °C y aislamiento. A 40 °C, si se deja vacío, se adopta 1.";
+                case "group" -> "Si hay varios circuitos introduce el factor según su disposición y separación.";
+                case "fg" -> "Debe corresponder a la disposición real. Para un circuito se puede dejar vacío.";
+                case "drop" -> "Ajusta el presupuesto si existe caída aguas arriba o una ITC particular más restrictiva.";
+                case "reactance" -> "Introduce la reactancia si es significativa. Se combina con la resistencia y el factor de potencia.";
+                case "rcdIn" -> "Copia la corriente asignada de placa del diferencial existente.";
+                case "sensitivity" -> "Copia la corriente diferencial asignada de placa, en mA.";
+                case "upstream" -> "Calibre de la protección que limita la corriente total a través del diferencial.";
+                case "i2" -> "Dato de la ficha del PIA candidato. Se compara con 1,45 por la intensidad admisible corregida.";
+                case "fault" -> "Corriente máxima prevista en el emplazamiento del PIA.";
+                case "breaking" -> "Valor de ficha del aparato a la tensión del circuito.";
+                case "i2t" -> "Introduce el máximo aplicable en las curvas del aparato. Se contrasta con k²S².";
+                case "tube" -> "Selecciona el montaje real. El cálculo del tubo reutiliza la ITC-BT-21. La intensidad admisible de Circuito sigue limitada a métodos al aire.";
+                case "neutral" -> "Para estimar ocupación del tubo se incluye el conductor de protección.";
+                case "diameters" -> "Usa punto y coma. Para secciones distintas o cantidades fuera de tabla introduce los diámetros de todos los cables del tubo.";
                 default -> throw new IllegalArgumentException(key);
             };
             case REACTIVE -> switch (key) {
@@ -241,6 +273,20 @@ final class ProHelp {
     }
 
     static String selectionTitle(ProModule module, String key) {
+        if (module == ProModule.CIRCUIT) {
+            return switch (key) {
+                case "loadunit" -> "Unidad de la carga";
+                case "phase" -> "Tipo de suministro";
+                case "use" -> "Uso del circuito";
+                case "home" -> "Receptores o destino en vivienda";
+                case "install" -> "Método de instalación";
+                case "ins" -> "Aislamiento";
+                case "loaded" -> "Conductores cargados";
+                case "tube" -> "Montaje del tubo";
+                case "neutral" -> "Neutro en trifásica";
+                default -> throw new IllegalArgumentException(key);
+            };
+        }
         if (module == ProModule.PV_PROJECT) {
             return switch (key) {
                 case "design" -> "Nivel de dimensionamiento";

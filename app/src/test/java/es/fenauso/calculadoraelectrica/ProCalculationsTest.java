@@ -151,6 +151,28 @@ public class ProCalculationsTest {
         assertEquals(0, ProModule.BATTERY.requiredFields(plan.details().get(ProModule.BATTERY)).length);
     }
 
+    @Test
+    public void verifiesHousingC2AndReusesConduitTable() {
+        String result = ProModule.CIRCUIT.calculate(values("advanced=1 loadunit=0 load=3000 phase=0 v=230"
+                + " l=25 use=1 home=1 points=12 install=3 ins=0 loaded=1 pf=1 temp=40 group=1"
+                + " tube=2 i2=23.2 fault=3 breaking=6 i2t=25000 rcdIn=40 upstream=32 sensitivity=30"));
+        assertTrue(result.contains("C2 / C7"));
+        assertTrue(result.contains("PIA candidato: 16 A"));
+        assertTrue(result.contains("Sección de fase: " + ProCalculations.show(2.5)));
+        assertTrue(result.contains("Iz corregida: " + ProCalculations.show(21)));
+        assertTrue(result.contains("Diámetro exterior mínimo del tubo: 20 mm"));
+        assertTrue(FieldIssues.keys(result).isEmpty());
+    }
+
+    @Test
+    public void reportsBasicCircuitAsProvisionalAndDoesNotExtrapolateTable() {
+        String result = ProModule.CIRCUIT.calculate(values("loadunit=2 load=16 phase=0 l=25"));
+        assertTrue(result.contains("Resultado provisional"));
+        assertEquals(0, CircuitTables.column(6, 0, 2));
+        assertEquals(0.0, CircuitTables.ampacity(0, 10, 6), 0);
+        assertEquals(123.0, CircuitTables.ampacity(6, 10, 6), 0);
+    }
+
     private static Map<String, String> values(String assignments) {
         Map<String, String> values = new HashMap<>();
         for (String assignment : assignments.split(" ")) {

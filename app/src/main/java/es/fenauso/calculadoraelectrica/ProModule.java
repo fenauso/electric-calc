@@ -5,6 +5,35 @@ import java.util.Map;
 import static es.fenauso.calculadoraelectrica.ProCalculations.*;
 
 enum ProModule {
+    CIRCUIT("Circuito", "Dimensiona un circuito aguas abajo de un diferencial. Cálculo para cobre al aire en montajes tabulados.",
+            "loadunit:Potencia en W|Potencia en kW|Intensidad en A",
+            "load:Carga máxima=2300",
+            "phase:Monofásico|Trifásico equilibrado",
+            "v:Tensión del suministro (V, opcional)",
+            "l:Longitud hasta el punto más alejado (m)=25",
+            "use:Uso por definir|Vivienda, ITC-BT-25|Alumbrado fuera de vivienda|Otros usos fuera de vivienda",
+            "home:Iluminación|Tomas generales y frigorífico|Cocina y horno|Lavadora, lavavajillas y termo|Tomas auxiliares de baño y cocina|Calefacción|Aire acondicionado|Secadora|Automatización|Recarga VE",
+            "points:Número de tomas o receptores (si procede)",
+            "install:Método pendiente|A · conductores en tubo en pared aislante|A2 · cable multiconductor en tubo en pared aislante|B · conductores en tubo superficial o empotrado|B2 · cable multiconductor en tubo superficial o empotrado|C · cable multiconductor sobre pared|E · cable multiconductor al aire|F · unipolares en contacto|G · unipolares separados",
+            "ins:PVC 70 °C|XLPE o EPR 90 °C",
+            "loaded:Conductores cargados por confirmar|Dos cargados|Tres cargados",
+            "pf:Cos φ o factor de potencia (0–1)",
+            "temp:Temperatura ambiente (°C)",
+            "ft:Factor de temperatura documentado (opcional)",
+            "group:Número de circuitos agrupados",
+            "fg:Factor de agrupamiento documentado (opcional)",
+            "drop:Caída máxima asignada al tramo (%, opcional)",
+            "reactance:Reactancia del conductor (Ω/km, opcional)",
+            "rcdIn:Corriente asignada del diferencial (A, opcional)",
+            "sensitivity:Sensibilidad del diferencial (mA, opcional)",
+            "upstream:Protección contra sobrecarga aguas arriba (A, opcional)",
+            "i2:Corriente convencional de disparo I₂ (A, opcional)",
+            "fault:Cortocircuito máximo previsto (kA, opcional)",
+            "breaking:Poder de corte del PIA (kA, opcional)",
+            "i2t:Energía pasante del PIA (A²s, opcional)",
+            "tube:Sin seleccionar tubo|Tubo superficial|Tubo empotrado|Tubo al aire|Tubo enterrado",
+            "neutral:Trifásico sin neutro|Trifásico con neutro",
+            "diameters:Diámetros exteriores reales de cables (mm, opcional)"),
     RESISTANCE("Resistencias", "Circuitos de CC y conductores. Introduce dos magnitudes para la ley de Ohm.",
             "mode:Ley de Ohm|Serie|Paralelo|Conductor",
             "v:Tensión (V)", "i:Intensidad (A)", "r:Resistencia (Ω)",
@@ -176,6 +205,7 @@ enum ProModule {
                     yield present < 2 ? "v i r" : "";
                 }
             };
+            case CIRCUIT -> "load l";
             case REACTIVE -> "p a b v f";
             case CONDUIT -> x.option("rule") == 1 ? "s n" : "list";
             case ENERGY -> "p h d price fixed tax";
@@ -194,6 +224,7 @@ enum ProModule {
         Input x = new Input(values);
         return switch (this) {
             case RESISTANCE -> resistance(x);
+            case CIRCUIT -> CircuitSizing.calculate(x);
             case REACTIVE -> reactive(x);
             case CONDUIT -> ConduitSizing.calculate(x);
             case ENERGY -> energy(x);
