@@ -164,12 +164,6 @@ public class MainActivity extends PdfResultActivity {
         section.setSelection(1);
         addFieldPair("Magnetotérmico", breaker, "Sección cable", section);
 
-        LinearLayout buttonRow = new LinearLayout(this);
-        buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams buttonRowLp = new LinearLayout.LayoutParams(-1,-2);
-        buttonRowLp.setMargins(0,dp(14),0,0);
-        form.addView(buttonRow, buttonRowLp);
-
         Button clear = new Button(this);
         clear.setText("Vaciar campos");
         clear.setTextColor(BLUE);
